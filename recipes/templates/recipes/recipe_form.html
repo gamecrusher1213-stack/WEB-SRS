@@ -1,0 +1,74 @@
+{% extends 'recipes/base.html' %}
+
+{% block title %}
+{% if action == 'create' %}Жаңа рецепт қосу{% else %}Рецептті өзгерту{% endif %} — Рецепттер
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{% if action == 'create' %}🆕 Жаңа рецепт қосу{% else %}✏️ Рецептті өзгерту{% endif %}</h1>
+    <a href="{% url 'recipe_list' %}" class="btn btn-outline">← Тізімге оралу</a>
+</div>
+
+<div class="form-container">
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="form-section">
+            <h3>Негізгі ақпарат</h3>
+            <div class="form-group">
+                <label for="{{ form.title.id_for_label }}">{{ form.title.label }} *</label>
+                {{ form.title }}
+                {% if form.title.errors %}
+                <span class="form-error">{{ form.title.errors.0 }}</span>
+                {% endif %}
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="{{ form.category.id_for_label }}">{{ form.category.label }} *</label>
+                    {{ form.category }}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.difficulty.id_for_label }}">{{ form.difficulty.label }}</label>
+                    {{ form.difficulty }}
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="{{ form.cooking_time.id_for_label }}">{{ form.cooking_time.label }} *</label>
+                    {{ form.cooking_time }}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.servings.id_for_label }}">{{ form.servings.label }}</label>
+                    {{ form.servings }}
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="{{ form.description.id_for_label }}">{{ form.description.label }} *</label>
+                {{ form.description }}
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h3>Рецепт мазмұны</h3>
+            <div class="form-group">
+                <label for="{{ form.ingredients.id_for_label }}">{{ form.ingredients.label }} *</label>
+                <small class="form-hint">Әр ингредиентті жаңа жолдан жазыңыз</small>
+                {{ form.ingredients }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.instructions.id_for_label }}">{{ form.instructions.label }} *</label>
+                <small class="form-hint">Әр қадамды жаңа жолдан жазыңыз</small>
+                {{ form.instructions }}
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-lg">
+                {% if action == 'create' %}✅ Рецептті сақтау{% else %}💾 Өзгерістерді сақтау{% endif %}
+            </button>
+            <a href="{% url 'recipe_list' %}" class="btn btn-outline btn-lg">Бас тарту</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

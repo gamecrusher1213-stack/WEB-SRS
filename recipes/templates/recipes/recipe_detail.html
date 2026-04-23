@@ -1,0 +1,128 @@
+{% extends 'recipes/base.html' %}
+
+{% block title %}{{ recipe.title }} — Рецепттер{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+    <a href="{% url 'home' %}">Басты бет</a> &rsaquo;
+    <a href="{% url 'recipe_list' %}">Рецепттер</a> &rsaquo;
+    <span>{{ recipe.title }}</span>
+</div>
+
+<article class="recipe-detail">
+    <div class="recipe-detail-header">
+        <div class="recipe-badges">
+            <a href="{% url 'recipe_list' %}?category={{ recipe.category.slug }}" class="badge badge-category">
+                {{ recipe.category.name }}
+            </a>
+            <span class="badge difficulty-{{ recipe.difficulty }}">{{ recipe.get_difficulty_display }}</span>
+        </div>
+        <h1>{{ recipe.title }}</h1>
+        <p class="recipe-description">{{ recipe.description }}</p>
+        <div class="recipe-info-bar">
+            <div class="info-item">
+                <span class="info-icon">⏱</span>
+                <span class="info-label">Пісіру уақыты</span>
+                <span class="info-value">{{ recipe.cooking_time }} мин</span>
+            </div>
+            <div class="info-item">
+                <span class="info-icon">🍽</span>
+                <span class="info-label">Порция</span>
+                <span class="info-value">{{ recipe.servings }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-icon">📅</span>
+                <span class="info-label">Қосылған</span>
+                <span class="info-value">{{ recipe.created_at|date:"d.m.Y" }}</span>
+            </div>
+        </div>
+        <div class="detail-actions">
+            <a href="{% url 'recipe_update' recipe.pk %}" class="btn btn-outline">✏️ Өзгерту</a>
+            <a href="{% url 'recipe_delete' recipe.pk %}" class="btn btn-danger">🗑 Жою</a>
+        </div>
+    </div>
+
+    <div class="recipe-content-grid">
+        <div class="recipe-ingredients">
+            <h2>🛒 Ингредиенттер</h2>
+            <div class="ingredients-list">
+                {% for line in recipe.ingredients.splitlines %}
+                {% if line.strip %}
+                <div class="ingredient-item">
+                    <span class="ingredient-check">✓</span>
+                    <span>{{ line }}</span>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="recipe-instructions">
+            <h2>👨‍🍳 Дайындау жолы</h2>
+            <div class="instructions-list">
+                {% for line in recipe.instructions.splitlines %}
+                {% if line.strip %}
+                <div class="instruction-step">
+                    <span class="step-number">{{ forloop.counter }}</span>
+                    <p>{{ line }}</p>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</article>
+
+<section class="comments-section">
+    <h2>💬 Пікірлер
+        {% if has_comments %}
+        <span class="comment-count">({{ comments.count }})</span>
+        {% endif %}
+    </h2>
+
+    {% if has_comments %}
+    <div class="comments-list">
+        {% for comment in comments %}
+        <div class="comment-card">
+            <div class="comment-header">
+                <strong class="comment-author">{{ comment.author_name }}</strong>
+                <div class="comment-rating">
+                    {% for i in "12345" %}
+                    {% if forloop.counter <= comment.rating %}
+                    <span class="star filled">★</span>
+                    {% else %}
+                    <span class="star">☆</span>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+                <span class="comment-date">{{ comment.created_at|date:"d.m.Y" }}</span>
+            </div>
+            <p class="comment-text">{{ comment.text }}</p>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-message">Әлі пікір жоқ. Бірінші болыңыз!</p>
+    {% endif %}
+
+    <div class="add-comment">
+        <h3>Пікір қалдыру</h3>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="{{ comment_form.author_name.id_for_label }}">{{ comment_form.author_name.label }}</label>
+                {{ comment_form.author_name }}
+            </div>
+            <div class="form-group">
+                <label for="{{ comment_form.text.id_for_label }}">{{ comment_form.text.label }}</label>
+                {{ comment_form.text }}
+            </div>
+            <div class="form-group">
+                <label for="{{ comment_form.rating.id_for_label }}">{{ comment_form.rating.label }}</label>
+                {{ comment_form.rating }}
+            </div>
+            <button type="submit" class="btn btn-primary">Пікір жіберу</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

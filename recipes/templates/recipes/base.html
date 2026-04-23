@@ -1,0 +1,41 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Рецепттер Платформасы{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'recipes/css/style.css' %}">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="container">
+        <a href="{% url 'home' %}" class="navbar-brand">🍽️ Рецепттер</a>
+        <ul class="navbar-links">
+            <li><a href="{% url 'home' %}" {% if request.resolver_match.url_name == 'home' %}class="active"{% endif %}>Басты бет</a></li>
+            <li><a href="{% url 'recipe_list' %}" {% if request.resolver_match.url_name == 'recipe_list' %}class="active"{% endif %}>Рецепттер</a></li>
+            <li><a href="{% url 'recipe_create' %}" class="btn-nav">+ Рецепт қосу</a></li>
+        </ul>
+    </div>
+</nav>
+
+<main class="main-content">
+    <div class="container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="container">
+        <p>🍽️ Рецепттер Платформасы &mdash; СӨЖ 3 жобасы</p>
+    </div>
+</footer>
+
+</body>
+</html>

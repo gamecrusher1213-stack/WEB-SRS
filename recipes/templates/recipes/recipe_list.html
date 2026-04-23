@@ -1,0 +1,87 @@
+{% extends 'recipes/base.html' %}
+
+{% block title %}Рецепттер тізімі{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Рецепттер тізімі</h1>
+</div>
+
+<div class="filter-section">
+    <form method="GET" class="filter-form">
+        <div class="filter-row">
+            <div class="filter-group">
+                <input type="text" name="q" value="{{ search_query }}" placeholder="Рецепт іздеу..." class="form-control search-input">
+            </div>
+            <div class="filter-group">
+                <select name="category" class="form-control">
+                    <option value="">Барлық категориялар</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.slug }}" {% if selected_category == cat %}selected{% endif %}>
+                        {{ cat.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-group">
+                <select name="difficulty" class="form-control">
+                    <option value="">Барлық деңгейлер</option>
+                    <option value="easy" {% if difficulty == 'easy' %}selected{% endif %}>Оңай</option>
+                    <option value="medium" {% if difficulty == 'medium' %}selected{% endif %}>Орташа</option>
+                    <option value="hard" {% if difficulty == 'hard' %}selected{% endif %}>Қиын</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Іздеу</button>
+            {% if search_query or selected_category or difficulty %}
+            <a href="{% url 'recipe_list' %}" class="btn btn-outline">Тазарту</a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+{% if search_query %}
+<p class="search-result-info">«{{ search_query }}» бойынша нәтижелер: {{ recipes|length }} рецепт табылды</p>
+{% endif %}
+
+{% if recipes %}
+<div class="recipes-grid">
+    {% for recipe in recipes %}
+    <div class="recipe-card">
+        <div class="recipe-card-header">
+            <span class="recipe-category">{{ recipe.category.name }}</span>
+            <span class="recipe-difficulty difficulty-{{ recipe.difficulty }}">{{ recipe.get_difficulty_display }}</span>
+        </div>
+        <h3 class="recipe-title">
+            <a href="{% url 'recipe_detail' recipe.pk %}">{{ recipe.title }}</a>
+        </h3>
+        <p class="recipe-desc">{{ recipe.description|truncatechars:120 }}</p>
+        <div class="recipe-meta">
+            <span>⏱ {{ recipe.cooking_time }} мин</span>
+            <span>🍽 {{ recipe.servings }} порция</span>
+            {% if recipe.comments.count > 0 %}
+            <span>💬 {{ recipe.comments.count }} пікір</span>
+            {% endif %}
+        </div>
+        <div class="card-actions">
+            <a href="{% url 'recipe_detail' recipe.pk %}" class="btn btn-sm btn-primary">Толығырақ</a>
+            <a href="{% url 'recipe_update' recipe.pk %}" class="btn btn-sm btn-outline">Өзгерту</a>
+            <a href="{% url 'recipe_delete' recipe.pk %}" class="btn btn-sm btn-danger">Жою</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <p class="empty-message">
+        {% if search_query %}
+            «{{ search_query }}» бойынша рецепт табылмады.
+        {% elif selected_category %}
+            Бұл категорияда рецепт жоқ.
+        {% else %}
+            Рецепттер жоқ.
+        {% endif %}
+    </p>
+    <a href="{% url 'recipe_create' %}" class="btn btn-primary">+ Рецепт қосу</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends 'recipes/base.html' %}
+{% load static %}
+
+{% block title %}Басты бет — Рецепттер Платформасы{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-content">
+        <h1>🍽️ Рецепттер Платформасы</h1>
+        <p>Дәмді тағамдардың рецепттерін табыңыз, өзіңіздің рецепттеріңізді бөлісіңіз!</p>
+        <div class="hero-actions">
+            <a href="{% url 'recipe_list' %}" class="btn btn-primary">Рецепттерді қарау</a>
+            <a href="{% url 'recipe_create' %}" class="btn btn-secondary">Рецепт қосу</a>
+        </div>
+    </div>
+</section>
+
+<section class="stats-section">
+    <div class="stats-grid">
+        <div class="stat-card">
+            <span class="stat-number">{{ total_recipes }}</span>
+            <span class="stat-label">Рецепт</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-number">{{ total_categories }}</span>
+            <span class="stat-label">Категория</span>
+        </div>
+    </div>
+</section>
+
+<section class="categories-section">
+    <h2>Категориялар</h2>
+    {% if categories %}
+    <div class="categories-grid">
+        {% for category in categories %}
+        <a href="{% url 'recipe_list' %}?category={{ category.slug }}" class="category-card">
+            <span class="category-name">{{ category.name }}</span>
+            <span class="category-count">{{ category.recipes.count }} рецепт</span>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-message">Категориялар жоқ.</p>
+    {% endif %}
+</section>
+
+<section class="recent-section">
+    <div class="section-header">
+        <h2>Соңғы рецепттер</h2>
+        <a href="{% url 'recipe_list' %}" class="view-all">Барлығын қарау →</a>
+    </div>
+    {% if recent_recipes %}
+    <div class="recipes-grid">
+        {% for recipe in recent_recipes %}
+        <div class="recipe-card">
+            <div class="recipe-card-header">
+                <span class="recipe-category">{{ recipe.category.name }}</span>
+                <span class="recipe-difficulty difficulty-{{ recipe.difficulty }}">{{ recipe.get_difficulty_display }}</span>
+            </div>
+            <h3 class="recipe-title">
+                <a href="{% url 'recipe_detail' recipe.pk %}">{{ recipe.title }}</a>
+            </h3>
+            <p class="recipe-desc">{{ recipe.description|truncatechars:100 }}</p>
+            <div class="recipe-meta">
+                <span>⏱ {{ recipe.cooking_time }} мин</span>
+                <span>🍽 {{ recipe.servings }} порция</span>
+                <span>💬 {{ recipe.comments.count }} пікір</span>
+            </div>
+            <a href="{% url 'recipe_detail' recipe.pk %}" class="btn btn-sm">Толығырақ</a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-message">Әлі рецепт жоқ. <a href="{% url 'recipe_create' %}">Бірінші рецептті қосыңыз!</a></p>
+    {% endif %}
+</section>
+{% endblock %}
